@@ -1,0 +1,14 @@
+{
+  "version": "1",
+  "nodes": [
+    { "id": "main", "type": "module", "name": "main", "file": "main.py", "line_start": 1, "line_end": 5, "parent": null, "meta": {} },
+    { "id": "main.greet", "type": "function", "name": "greet", "file": "main.py", "line_start": 1, "line_end": 2, "parent": "main", "meta": { "is_async": false } },
+    { "id": "main.format_name", "type": "function", "name": "format_name", "file": "main.py", "line_start": 4, "line_end": 5, "parent": "main", "meta": { "is_async": false } }
+  ],
+  "edges": [
+    { "id": "main->main.greet:contains", "source": "main", "target": "main.greet", "type": "contains" },
+    { "id": "main->main.format_name:contains", "source": "main", "target": "main.format_name", "type": "contains" },
+    { "id": "main.greet->main.format_name:call", "source": "main.greet", "target": "main.format_name", "type": "call", "meta": { "count": 1 } }
+  ],
+  "errors": []
+}
