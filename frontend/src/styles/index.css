@@ -1,0 +1,82 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #1e1e1e;
+  color: #e0e0e0;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.app__main {
+  flex: 1;
+  min-height: 0;
+}
+
+.app__footer {
+  padding: 4px 12px;
+  font-size: 12px;
+  border-top: 1px solid #333;
+  background: #181818;
+}
+
+.split-pane {
+  display: flex;
+  height: 100%;
+}
+
+.split-pane__panel {
+  min-width: 0;
+  overflow: auto;
+}
+
+.split-pane__panel--right {
+  flex: 1;
+}
+
+.split-pane__handle {
+  width: 6px;
+  cursor: col-resize;
+  background: #333;
+  touch-action: none;
+}
+
+.split-pane__handle:hover {
+  background: #4a90e2;
+}
+
+.code-editor {
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  border: none;
+  resize: none;
+  outline: none;
+  background: #1e1e1e;
+  color: #e0e0e0;
+  font-family: Consolas, monospace;
+  font-size: 14px;
+}
+
+.graph-view {
+  padding: 12px;
+}
+
+.graph-view .is-highlighted {
+  outline: 2px solid #4a90e2;
+}
