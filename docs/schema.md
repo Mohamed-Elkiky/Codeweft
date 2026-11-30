@@ -1,67 +1,72 @@
 # Codeweft Graph Schema (v1)
 
-The graph JSON is the contract between the parser (`backend/codeweft_core`) and the UI (`frontend/src/components/Graph`).
-Both sides must match this document. Any change needs a PR approved by both devs and a version bump if it breaks existing payloads.
+Contract between `backend/codeweft_core` and `frontend/src/components/Graph`. Breaking changes need both devs' approval and a version bump.
 
 JSON Schema: [`schema/graph.schema.json`](schema/graph.schema.json)
-Examples: [`examples/`](examples/)
-
----
 
 ## Top level
 
-| Field     | Type            | Required | Notes                                         |
-|-----------|-----------------|----------|-----------------------------------------------|
-| `version` | string          | yes      | Always `"1"` for this schema                  |
-| `nodes`   | array of Node   | yes      | Empty when the code has a syntax error        |
-| `edges`   | array of Edge   | yes      | Empty when the code has a syntax error        |
-| `errors`  | array of Error  | yes      | Empty when the code parses                    |
+| Field     | Type           | Required |
+|-----------|----------------|----------|
+| `version` | `"1"`          | yes      |
+| `nodes`   | array of Node  | yes      |
+| `edges`   | array of Edge  | yes      |
+| `errors`  | array of Error | yes      |
 
 ## Node
 
-| Field        | Type           | Required | Notes                                                       |
-|--------------|----------------|----------|-------------------------------------------------------------|
-| `id`         | string         | yes      | Stable dotted path, see **Id rules**                        |
-| `type`       | enum           | yes      | `module` \| `class` \| `function` \| `method`               |
-| `name`       | string         | yes      | Short display name, e.g. `checkout`                         |
-| `file`       | string         | yes      | File path relative to the project root, e.g. `main.py`      |
-| `line_start` | integer (>= 1) | yes      | 1-based, inclusive                                          |
-| `line_end`   | integer (>= 1) | yes      | 1-based, inclusive, `>= line_start`                         |
-| `parent`     | string \| null | yes      | Id of the containing node, `null` only for modules          |
-| `meta`       | object         | no       | Extras, e.g. `is_async`, `decorators`. Defaults to `{}`     |
+| Field        | Type           | Required | Notes                                         |
+|--------------|----------------|----------|-----------------------------------------------|
+| `id`         | string         | yes      | See Id rules                                  |
+| `type`       | enum           | yes      | `module` \| `class` \| `function` \| `method` |
+| `name`       | string         | yes      | Display name                                  |
+| `file`       | string         | yes      | Path relative to project root                 |
+| `line_start` | integer >= 1   | yes      | 1-based, inclusive                            |
+| `line_end`   | integer >= 1   | yes      | 1-based, inclusive                            |
+| `parent`     | string \| null | yes      | `null` only for modules                       |
+| `meta`       | object         | no       | Defaults to `{}`                              |
 
-**`type` rules**
-- `method`: a `def` directly inside a `class` body
-- `function`: any other `def`, including nested functions
-- `class`: a `class` statement
-- `module`: one per file
+`method` = `def` directly inside a class. `function` = any other `def`.
 
 ## Edge
 
-| Field    | Type   | Required | Notes                                      |
-|----------|--------|----------|--------------------------------------------|
-| `id`     | string | yes      | `"{source}->{target}:{type}"`              |
-| `source` | string | yes      | Node id                                    |
-| `target` | string | yes      | Node id                                    |
-| `type`   | enum   | yes      | `call` \| `contains`                       |
-| `meta`   | object | no       | Extras, e.g. `count` (number of call sites)|
-
-- `contains`: parent to child (module to class, class to method, function to nested function)
-- `call`: caller to callee. One edge per pair; repeated calls go in `meta.count`
-- Recursion is a `call` edge where `source == target`
+| Field    | Type   | Required | Notes                         |
+|----------|--------|----------|-------------------------------|
+| `id`     | string | yes      | `{source}->{target}:{type}`   |
+| `source` | string | yes      | Node id                       |
+| `target` | string | yes      | Node id                       |
+| `type`   | enum   | yes      | `call` \| `contains`          |
+| `meta`   | object | no       | `count` = number of call sites|
 
 ## Error
 
-| Field        | Type           | Required | Notes                    |
-|--------------|----------------|----------|--------------------------|
-| `message`    | string         | yes      | Python's error message   |
-| `line`       | integer (>= 1) | yes      | 1-based                  |
-| `column`     | integer (>= 1) | yes      | 1-based                  |
-| `end_line`   | integer (>= 1) | no       | Used for editor squiggles|
-| `end_column` | integer (>= 1) | no       | Used for editor squiggles|
-
----
+| Field        | Type         | Required |
+|--------------|--------------|----------|
+| `message`    | string       | yes      |
+| `line`       | integer >= 1 | yes      |
+| `column`     | integer >= 1 | yes      |
+| `end_line`   | integer >= 1 | no       |
+| `end_column` | integer >= 1 | no       |
 
 ## Id rules
 
-Ids
+Built from names, never line numbers. Matches Python's `__qualname__`.
+
+1. Module: file path without `.py`, `/` replaced by `.`
+2. Class, function, method: `{parent}.{name}`
+3. Defined inside a function body: `{function}.<locals>.{name}`
+4. Nested class: `{outer}.{name}`
+5. Same name defined twice in one scope: later one wins
+
+## Invariants
+
+- Node ids are unique
+- Every edge `source` and `target` exists in `nodes`
+- Every non-module node has an existing `parent` and a matching `contains` edge
+- If `errors` is non-empty, `nodes` and `edges` are empty
+- `line_end >= line_start`
+
+## Versioning
+
+- New optional field: no bump
+- Rename, remove or change meaning: bump `version`

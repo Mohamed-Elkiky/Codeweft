@@ -1,0 +1,23 @@
+{
+  "version": "1",
+  "nodes": [
+    { "id": "main", "type": "module", "name": "main", "file": "main.py", "line_start": 1, "line_end": 16, "parent": null, "meta": {} },
+    { "id": "main.Shop", "type": "class", "name": "Shop", "file": "main.py", "line_start": 1, "line_end": 11, "parent": "main", "meta": {} },
+    { "id": "main.Shop.__init__", "type": "method", "name": "__init__", "file": "main.py", "line_start": 2, "line_end": 3, "parent": "main.Shop", "meta": { "is_async": false } },
+    { "id": "main.Shop.add", "type": "method", "name": "add", "file": "main.py", "line_start": 5, "line_end": 6, "parent": "main.Shop", "meta": { "is_async": false } },
+    { "id": "main.Shop.checkout", "type": "method", "name": "checkout", "file": "main.py", "line_start": 8, "line_end": 11, "parent": "main.Shop", "meta": { "is_async": false } },
+    { "id": "main.Shop.checkout.<locals>.total", "type": "function", "name": "total", "file": "main.py", "line_start": 9, "line_end": 10, "parent": "main.Shop.checkout", "meta": { "is_async": false } },
+    { "id": "main.run", "type": "function", "name": "run", "file": "main.py", "line_start": 13, "line_end": 16, "parent": "main", "meta": { "is_async": false } }
+  ],
+  "edges": [
+    { "id": "main->main.Shop:contains", "source": "main", "target": "main.Shop", "type": "contains" },
+    { "id": "main.Shop->main.Shop.__init__:contains", "source": "main.Shop", "target": "main.Shop.__init__", "type": "contains" },
+    { "id": "main.Shop->main.Shop.add:contains", "source": "main.Shop", "target": "main.Shop.add", "type": "contains" },
+    { "id": "main.Shop->main.Shop.checkout:contains", "source": "main.Shop", "target": "main.Shop.checkout", "type": "contains" },
+    { "id": "main.Shop.checkout->main.Shop.checkout.<locals>.total:contains", "source": "main.Shop.checkout", "target": "main.Shop.checkout.<locals>.total", "type": "contains" },
+    { "id": "main->main.run:contains", "source": "main", "target": "main.run", "type": "contains" },
+    { "id": "main.Shop.checkout->main.Shop.checkout.<locals>.total:call", "source": "main.Shop.checkout", "target": "main.Shop.checkout.<locals>.total", "type": "call", "meta": { "count": 1 } },
+    { "id": "main.run->main.Shop.__init__:call", "source": "main.run", "target": "main.Shop.__init__", "type": "call", "meta": { "count": 1 } }
+  ],
+  "errors": []
+}

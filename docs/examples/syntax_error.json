@@ -1,0 +1,8 @@
+{
+  "version": "1",
+  "nodes": [],
+  "edges": [],
+  "errors": [
+    { "message": "expected ':'", "line": 1, "column": 16, "end_line": 1, "end_column": 16 }
+  ]
+}
