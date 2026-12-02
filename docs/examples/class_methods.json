@@ -2,12 +2,12 @@
   "version": "1",
   "nodes": [
     { "id": "main", "type": "module", "name": "main", "file": "main.py", "line_start": 1, "line_end": 16, "parent": null, "meta": {} },
-    { "id": "main.Shop", "type": "class", "name": "Shop", "file": "main.py", "line_start": 1, "line_end": 11, "parent": "main", "meta": {} },
-    { "id": "main.Shop.__init__", "type": "method", "name": "__init__", "file": "main.py", "line_start": 2, "line_end": 3, "parent": "main.Shop", "meta": { "is_async": false } },
-    { "id": "main.Shop.add", "type": "method", "name": "add", "file": "main.py", "line_start": 5, "line_end": 6, "parent": "main.Shop", "meta": { "is_async": false } },
-    { "id": "main.Shop.checkout", "type": "method", "name": "checkout", "file": "main.py", "line_start": 8, "line_end": 11, "parent": "main.Shop", "meta": { "is_async": false } },
-    { "id": "main.Shop.checkout.<locals>.total", "type": "function", "name": "total", "file": "main.py", "line_start": 9, "line_end": 10, "parent": "main.Shop.checkout", "meta": { "is_async": false } },
-    { "id": "main.run", "type": "function", "name": "run", "file": "main.py", "line_start": 13, "line_end": 16, "parent": "main", "meta": { "is_async": false } }
+    { "id": "main.Shop", "type": "class", "name": "Shop", "file": "main.py", "line_start": 1, "line_end": 11, "parent": "main", "meta": { "def_line": 1 } },
+    { "id": "main.Shop.__init__", "type": "method", "name": "__init__", "file": "main.py", "line_start": 2, "line_end": 3, "parent": "main.Shop", "meta": { "is_async": false, "def_line": 2 } },
+    { "id": "main.Shop.add", "type": "method", "name": "add", "file": "main.py", "line_start": 5, "line_end": 6, "parent": "main.Shop", "meta": { "is_async": false, "def_line": 5 } },
+    { "id": "main.Shop.checkout", "type": "method", "name": "checkout", "file": "main.py", "line_start": 8, "line_end": 11, "parent": "main.Shop", "meta": { "is_async": false, "def_line": 8 } },
+    { "id": "main.Shop.checkout.<locals>.total", "type": "function", "name": "total", "file": "main.py", "line_start": 9, "line_end": 10, "parent": "main.Shop.checkout", "meta": { "is_async": false, "def_line": 9 } },
+    { "id": "main.run", "type": "function", "name": "run", "file": "main.py", "line_start": 13, "line_end": 16, "parent": "main", "meta": { "is_async": false, "def_line": 13 } }
   ],
   "edges": [
     { "id": "main->main.Shop:contains", "source": "main", "target": "main.Shop", "type": "contains" },
