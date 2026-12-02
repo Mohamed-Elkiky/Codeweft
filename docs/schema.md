@@ -21,12 +21,14 @@ JSON Schema: [`schema/graph.schema.json`](schema/graph.schema.json)
 | `type`       | enum           | yes      | `module` \| `class` \| `function` \| `method` |
 | `name`       | string         | yes      | Display name                                  |
 | `file`       | string         | yes      | Path relative to project root                 |
-| `line_start` | integer >= 1   | yes      | 1-based, inclusive                            |
+| `line_start` | integer >= 1   | yes      | 1-based, inclusive, includes decorators       |
 | `line_end`   | integer >= 1   | yes      | 1-based, inclusive                            |
 | `parent`     | string \| null | yes      | `null` only for modules                       |
 | `meta`       | object         | no       | Defaults to `{}`                              |
 
 `method` = `def` directly inside a class. `function` = any other `def`.
+
+`meta.def_line` = line of the `def`/`class` keyword (classes, functions, methods).
 
 ## Edge
 
@@ -47,6 +49,8 @@ JSON Schema: [`schema/graph.schema.json`](schema/graph.schema.json)
 | `column`     | integer >= 1 | yes      |
 | `end_line`   | integer >= 1 | no       |
 | `end_column` | integer >= 1 | no       |
+
+`end_column` is exclusive (points one past the last character).
 
 ## Id rules
 

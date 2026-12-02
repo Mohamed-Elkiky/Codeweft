@@ -27,11 +27,9 @@ def parse_with_scopes(code: str, filename: str = "main.py") -> ParseResult:
     try:
         tree = ast.parse(code, filename=filename)
     except SyntaxError as exc:
-        error = GraphError(
-            message=exc.msg or "Invalid Syntax",
-            line=max(exc.lineno or 1, 1),
-            column=max(exc.offset or 1, 1),
-        )
+        return ParseResult(graph=Graph(errors=[_syntax_error(exc)]))
+    except (MemoryError, RecursionError):
+        error = GraphError(message="code is too deeply nested to parse", line=1, column=1)
         return ParseResult(graph=Graph(errors=[error]))
 
     collector = _NodeCollector(filename)
@@ -40,8 +38,29 @@ def parse_with_scopes(code: str, filename: str = "main.py") -> ParseResult:
     return ParseResult(graph=graph, tree=tree, scope_ids=collector.scope_ids)
 
 
-def module_id_for(filename: str) -> str:
+def _syntax_error(exc: SyntaxError) -> GraphError:
+    line = max(exc.lineno or 1, 1)
+    column = max(exc.offset or 1, 1)
+    end_line = exc.end_lineno if exc.end_lineno and exc.end_lineno >= line else None
+    end_column = exc.end_offset if end_line and exc.end_offset and exc.end_offset >= 1 else None
+    return GraphError(
+        message=exc.msg or "invalid syntax",
+        line=line,
+        column=column,
+        end_line=end_line,
+        end_column=end_column,
+    )
+
+
+def normalise_path(filename: str) -> str:
     path = filename.replace("\\", "/")
+    while path.startswith("./"):
+        path = path[2:]
+    return path
+
+
+def module_id_for(filename: str) -> str:
+    path = normalise_path(filename)
     if path.endswith(".py"):
         path = path[:-3]
     return path.replace("/", ".")
@@ -49,7 +68,7 @@ def module_id_for(filename: str) -> str:
 
 class _NodeCollector(ast.NodeVisitor):
     def __init__(self, filename: str) -> None:
-        self.filename = filename
+        self.filename = normalise_path(filename)
         self.nodes: dict[str, Node] = {}
         self.edges: dict[str, Edge] = {}
         self.scope_ids: dict[ast.AST, str] = {}
@@ -74,7 +93,7 @@ class _NodeCollector(ast.NodeVisitor):
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
         class_node = self._add(node, "class", meta={})
-        self._stack.append(class_node)  #
+        self._stack.append(class_node)
         self.generic_visit(node)
         self._stack.pop()
 
@@ -96,15 +115,16 @@ class _NodeCollector(ast.NodeVisitor):
         node_id = f"{parent.id}.{node.name}"
         self._remove(node_id)  # docs/schema.md id rule 5: Later definition wins
 
+        line_start = min([d.lineno for d in node.decorator_list] + [node.lineno])
         graph_node = Node(
             id=node_id,
             type=kind,
             name=node.name,
             file=self.filename,
-            line_start=node.lineno,
+            line_start=line_start,
             line_end=node.end_lineno or node.lineno,
             parent=parent.id,
-            meta=meta,
+            meta={**meta, "def_line": node.lineno},
         )
         self.nodes[node_id] = graph_node
         self.scope_ids[node] = node_id
