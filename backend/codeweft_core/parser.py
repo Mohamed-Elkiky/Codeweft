@@ -4,6 +4,7 @@ import ast
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
+from codeweft_core.calls import find_call_edges
 from codeweft_core.models import Edge, Graph, GraphError, Node
 
 NodeKind = Literal["class", "function", "method"]
@@ -34,7 +35,11 @@ def parse_with_scopes(code: str, filename: str = "main.py") -> ParseResult:
 
     collector = _NodeCollector(filename)
     collector.collect(tree, code)
-    graph = Graph(nodes=list(collector.nodes.values()), edges=list(collector.edges.values()))
+    call_edges = find_call_edges(collector.nodes, collector.scope_ids)
+    graph = Graph(
+        nodes=list(collector.nodes.values()),
+        edges=[*collector.edges.values(), *call_edges],
+    )
     return ParseResult(graph=graph, tree=tree, scope_ids=collector.scope_ids)
 
 
