@@ -17,6 +17,7 @@ On Windows PowerShell use `copy .env.example .env` instead of `cp`.
 - Frontend: http://localhost:5173
 - Backend: http://localhost:8001
 - Health check: http://localhost:8001/health
+- API docs: http://localhost:8001/docs
 
 Stop with `Ctrl+C`, or `docker compose down`.
 
