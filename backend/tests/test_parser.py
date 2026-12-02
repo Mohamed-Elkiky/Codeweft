@@ -127,3 +127,21 @@ def test_every_child_has_contains_edge(name: str) -> None:
     for node in graph.nodes:
         if node.type != "module":
             assert f"{node.parent}->{node.id}:contains" in edge_ids
+
+
+def test_class_with_init_and_two_methods() -> None:
+    graph = parse_fixture("class_methods.py")
+
+    assert node_rows(graph) == [
+        ("main", "module", 1, 9),
+        ("main.Shop", "class", 1, 9),
+        ("main.Shop.__init__", "method", 2, 3),
+        ("main.Shop.add", "method", 5, 6),
+        ("main.Shop.total", "method", 8, 9),
+    ]
+    assert contains_edges(graph) == [
+        "main->main.Shop:contains",
+        "main.Shop->main.Shop.__init__:contains",
+        "main.Shop->main.Shop.add:contains",
+        "main.Shop->main.Shop.total:contains",
+    ]
