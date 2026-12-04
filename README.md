@@ -45,6 +45,29 @@ pytest -q
 
 Start the API on its own with `uvicorn app.main:app --reload --port 8001`.
 
+## Frontend development (without Docker)
+
+Requires Node 20+ (CI uses 22).
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Opens on http://localhost:5173 and talks to the backend at http://localhost:8001 (override with `VITE_API_URL` in `.env`). Start the backend first, or the Analyze button will show "Can't reach the backend".
+
+Run the same checks as CI:
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm test
+npm run build
+```
+
+The Monaco editor loads from a CDN, so the editor needs an internet connection for now.
+
 ## Docs
 
 - [Graph schema](docs/schema.md)
