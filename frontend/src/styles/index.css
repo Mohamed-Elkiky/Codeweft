@@ -61,16 +61,7 @@ body {
 }
 
 .code-editor {
-  width: 100%;
   height: 100%;
-  padding: 12px;
-  border: none;
-  resize: none;
-  outline: none;
-  background: #1e1e1e;
-  color: #e0e0e0;
-  font-family: Consolas, monospace;
-  font-size: 14px;
 }
 
 .graph-view {
@@ -79,4 +70,47 @@ body {
 
 .graph-view .is-highlighted {
   outline: 2px solid #4a90e2;
+}
+
+.app__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #333;
+  background: #181818;
+}
+
+.app__button {
+  padding: 4px 14px;
+  border: 1px solid #4a90e2;
+  border-radius: 4px;
+  background: #4a90e2;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.app__button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.app__error {
+  margin: 0;
+  color: #f48771;
+  font-size: 13px;
+}
+
+.graph-pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.graph-json {
+  margin: 0;
+  padding: 12px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  border-top: 1px solid #333;
 }
