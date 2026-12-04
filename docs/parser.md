@@ -1,0 +1,67 @@
+# Parser (`codeweft_core.parser`)
+
+Turns Python source into a graph that matches [`schema.md`](schema.md).
+
+## API
+
+```python
+from codeweft_core import parse
+
+graph = parse(code, filename="main.py")  # -> Graph
+```
+
+`parse_with_scopes(code, filename)` returns a `ParseResult` with the `Graph`, the `ast.Module` and a map of AST node -> graph node id. Used internally by the call-edge pass; most callers want `parse()`.
+
+## What it produces
+
+| Source                     | Node type  | Id example            |
+|----------------------------|------------|-----------------------|
+| The file itself            | `module`   | `main`                |
+| `class` at any level       | `class`    | `main.Shop`           |
+| `def` directly in a class  | `method`   | `main.Shop.checkout`  |
+| Any other `def`            | `function` | `main.greet`          |
+
+- Every non-module node gets a `contains` edge from its parent.
+- `async def` sets `meta.is_async: true`.
+- `line_start` includes decorators; `meta.def_line` is the line of the `def` / `class` keyword.
+- Line ranges are 1-based and inclusive.
+- Paths are normalised: `\` becomes `/` and a leading `./` is dropped.
+- Module id = path without `.py`, with `/` replaced by `.` (`utils/helpers.py` -> `utils.helpers`).
+
+## Call edges (`codeweft_core.calls`)
+
+A second pass walks every function and method body for calls and adds `call` edges.
+
+| Call in source     | Resolves to                                                      |
+|--------------------|------------------------------------------------------------------|
+| `foo()`            | `foo` in the current function, enclosing functions, then module  |
+| `self.bar()`       | `bar` on the method's own class                                  |
+| `ClassName()`      | `ClassName.__init__` if defined, otherwise the class itself      |
+| `obj.method()`     | Skipped (type unknown)                                           |
+| `print()`, `len()` | Skipped (builtins don't resolve)                                 |
+
+- One edge per source/target pair; `meta.count` = number of call sites.
+- A function calling itself produces a self-edge.
+- Calls at module level or directly in a class body aren't recorded.
+- Calls that can't be resolved are dropped, never raised.
+
+## Behaviour
+
+- **Syntax errors:** returns a graph with no nodes or edges and one entry in `errors` (`message`, `line`, `column`, plus `end_line` / `end_column` when Python provides them). Never raises.
+- **Code too deeply nested to parse:** same shape, with the message "code is too deeply nested to parse".
+- **Redefined names:** the later definition wins, and the earlier node and its children are dropped (schema id rule 5).
+- **Definitions inside `if` / `try` blocks** at module or class level are found.
+
+## Not handled yet
+
+- Functions or classes defined inside a function body (COD-26)
+- Decorator names in `meta`, imports (COD-26)
+- Inherited methods (`self.x()` where `x` is on a parent class)
+- Multiple files and cross-file calls (COD-41)
+
+## Tests
+
+- `backend/tests/test_parser.py`: nodes, ids, line ranges, errors, with sample inputs in `backend/tests/fixtures/`
+- `backend/tests/test_calls.py`: call edges, using inline code snippets
+
+Fixtures are excluded from ruff and mypy because `syntax_error.py` is invalid on purpose.
