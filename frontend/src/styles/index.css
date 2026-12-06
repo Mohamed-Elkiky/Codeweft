@@ -65,11 +65,69 @@ body {
 }
 
 .graph-view {
-  padding: 12px;
+  height: 100%;
 }
 
-.graph-view .is-highlighted {
-  outline: 2px solid #4a90e2;
+.cw-node {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 10px;
+  border: 1px solid #4a90e2;
+  border-radius: 8px;
+  background: #252526;
+  color: #e0e0e0;
+  font-size: 13px;
+}
+
+.cw-node--method {
+  border-color: #7fb685;
+}
+
+.cw-node__name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: Consolas, monospace;
+}
+
+.cw-node__badge {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #333;
+  color: #9cdcfe;
+  font-size: 10px;
+}
+
+.cw-class {
+  height: 100%;
+  border: 1px solid #c586c0;
+  border-radius: 10px;
+  background: rgba(197, 134, 192, 0.08);
+}
+
+/* Height must match CLASS_HEADER in layout.ts */
+.cw-class__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  color: #e0e0e0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.react-flow__node.is-highlighted .cw-node,
+.react-flow__node.is-highlighted .cw-class {
+  outline: 2px solid #f5c542;
+}
+
+/* Edges still attach to handles, they aren't shown (no manual connecting) */
+.react-flow__handle {
+  opacity: 0;
 }
 
 .app__toolbar {
@@ -100,17 +158,4 @@ body {
   margin: 0;
   color: #f48771;
   font-size: 13px;
-}
-
-.graph-pane {
-  display: flex;
-  flex-direction: column;
-}
-
-.graph-json {
-  margin: 0;
-  padding: 12px;
-  font-size: 12px;
-  white-space: pre-wrap;
-  border-top: 1px solid #333;
 }
