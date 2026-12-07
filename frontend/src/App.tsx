@@ -42,6 +42,10 @@ export function App() {
     }
   }
 
+  const parseError = graph.errors[0];
+  const message =
+    error ?? (parseError ? `Syntax error on line ${parseError.line}: ${parseError.message}` : null);
+
   return (
     <div className="app">
       <header className="app__toolbar">
@@ -50,12 +54,12 @@ export function App() {
           className="app__button"
           onClick={() => void handleAnalyze()}
           disabled={analysing}
-          >
+        >
           {analysing ? "Analysing..." : "Analyze"}
         </button>
-        {error && (
+        {message && (
           <p className="app__error" role="alert">
-            {error}
+            {message}
           </p>
         )}
       </header>
@@ -70,15 +74,7 @@ export function App() {
               }}
             />
           }
-          right={
-            <div className="graph-pane">
-              <GraphView graph={graph} />
-              {/* Temporary until COD-20 renders the graph */}
-              <pre className="graph-json" aria-label="Graph JSON">
-                {JSON.stringify(graph, null, 2)}
-              </pre>
-            </div>
-          }
+          right={<GraphView graph={graph} />}
         />
       </main>
       <footer className="app__footer">{`backend: ${health}`}</footer>

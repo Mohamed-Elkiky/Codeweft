@@ -1,0 +1,124 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`toFlow + layout > matches the snapshot for class_methods.json 1`] = `
+{
+  "edges": [
+    {
+      "animated": false,
+      "id": "main.Shop.checkout->main.Shop.checkout.<locals>.total:call",
+      "markerEnd": {
+        "type": "arrowclosed",
+      },
+      "source": "main.Shop.checkout",
+      "target": "main.Shop.checkout.<locals>.total",
+      "type": "smoothstep",
+    },
+    {
+      "animated": false,
+      "id": "main.run->main.Shop.__init__:call",
+      "markerEnd": {
+        "type": "arrowclosed",
+      },
+      "source": "main.run",
+      "target": "main.Shop.__init__",
+      "type": "smoothstep",
+    },
+  ],
+  "nodes": [
+    {
+      "data": {
+        "name": "Shop",
+      },
+      "height": 180,
+      "id": "main.Shop",
+      "position": {
+        "x": 280,
+        "y": 20,
+      },
+      "type": "class",
+      "width": 204,
+    },
+    {
+      "data": {
+        "isAsync": false,
+        "kind": "method",
+        "name": "__init__",
+      },
+      "extent": "parent",
+      "height": 40,
+      "id": "main.Shop.__init__",
+      "parentId": "main.Shop",
+      "position": {
+        "x": 12,
+        "y": 32,
+      },
+      "type": "function",
+      "width": 180,
+    },
+    {
+      "data": {
+        "isAsync": false,
+        "kind": "method",
+        "name": "add",
+      },
+      "extent": "parent",
+      "height": 40,
+      "id": "main.Shop.add",
+      "parentId": "main.Shop",
+      "position": {
+        "x": 12,
+        "y": 80,
+      },
+      "type": "function",
+      "width": 180,
+    },
+    {
+      "data": {
+        "isAsync": false,
+        "kind": "method",
+        "name": "checkout",
+      },
+      "extent": "parent",
+      "height": 40,
+      "id": "main.Shop.checkout",
+      "parentId": "main.Shop",
+      "position": {
+        "x": 12,
+        "y": 128,
+      },
+      "type": "function",
+      "width": 180,
+    },
+    {
+      "data": {
+        "isAsync": false,
+        "kind": "function",
+        "name": "total",
+      },
+      "height": 40,
+      "id": "main.Shop.checkout.<locals>.total",
+      "position": {
+        "x": 564,
+        "y": 90,
+      },
+      "type": "function",
+      "width": 180,
+    },
+    {
+      "data": {
+        "isAsync": false,
+        "kind": "function",
+        "name": "run",
+      },
+      "height": 40,
+      "id": "main.run",
+      "position": {
+        "x": 20,
+        "y": 90,
+      },
+      "type": "function",
+      "width": 180,
+    },
+  ],
+}
+`;
