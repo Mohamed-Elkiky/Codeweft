@@ -7,7 +7,7 @@ JSON Schema: [`schema/graph.schema.json`](schema/graph.schema.json)
 ## Top level
 
 | Field     | Type           | Required |
-|-----------|----------------|----------|
+| --------- | -------------- | -------- |
 | `version` | `"1"`          | yes      |
 | `nodes`   | array of Node  | yes      |
 | `edges`   | array of Edge  | yes      |
@@ -16,7 +16,7 @@ JSON Schema: [`schema/graph.schema.json`](schema/graph.schema.json)
 ## Node
 
 | Field        | Type           | Required | Notes                                         |
-|--------------|----------------|----------|-----------------------------------------------|
+| ------------ | -------------- | -------- | --------------------------------------------- |
 | `id`         | string         | yes      | See Id rules                                  |
 | `type`       | enum           | yes      | `module` \| `class` \| `function` \| `method` |
 | `name`       | string         | yes      | Display name                                  |
@@ -32,18 +32,18 @@ JSON Schema: [`schema/graph.schema.json`](schema/graph.schema.json)
 
 ## Edge
 
-| Field    | Type   | Required | Notes                         |
-|----------|--------|----------|-------------------------------|
-| `id`     | string | yes      | `{source}->{target}:{type}`   |
-| `source` | string | yes      | Node id                       |
-| `target` | string | yes      | Node id                       |
-| `type`   | enum   | yes      | `call` \| `contains`          |
-| `meta`   | object | no       | `count` = number of call sites|
+| Field    | Type   | Required | Notes                          |
+| -------- | ------ | -------- | ------------------------------ |
+| `id`     | string | yes      | `{source}->{target}:{type}`    |
+| `source` | string | yes      | Node id                        |
+| `target` | string | yes      | Node id                        |
+| `type`   | enum   | yes      | `call` \| `contains`           |
+| `meta`   | object | no       | `count` = number of call sites |
 
 ## Error
 
 | Field        | Type         | Required |
-|--------------|--------------|----------|
+| ------------ | ------------ | -------- |
 | `message`    | string       | yes      |
 | `line`       | integer >= 1 | yes      |
 | `column`     | integer >= 1 | yes      |
@@ -74,3 +74,33 @@ Built from names, never line numbers. Matches Python's `__qualname__`.
 
 - New optional field: no bump
 - Rename, remove or change meaning: bump `version`
+
+## Live analysis WebSocket (`/ws/analyze`)
+
+Used while typing (COD-21, COD-22). One connection per editor tab.
+
+**Client -> server**
+
+```json
+{ "type": "analyze", "seq": 12, "code": "def a(): ...", "filename": "main.py" }
+```
+
+| Field      | Type         | Required | Notes                              |
+| ---------- | ------------ | -------- | ---------------------------------- |
+| `type`     | `"analyze"`  | yes      |                                    |
+| `seq`      | integer >= 0 | yes      | Client increments it on every send |
+| `code`     | string       | yes      | Max `MAX_CODE_BYTES` (UTF-8)       |
+| `filename` | string       | no       | Defaults to `main.py`              |
+
+**Server -> client**
+
+```json
+{ "type": "graph", "seq": 12, "graph": { "version": "1", "nodes": [], "edges": [], "errors": [] } }
+{ "type": "error", "message": "message is not valid JSON" }
+{ "type": "error", "seq": 13, "message": "code is 120000 bytes, the limit is 100000" }
+```
+
+- `graph` is the same Graph object `POST /analyze` returns. Syntax errors come back as a `graph` with `errors` filled in, not as an `error` message.
+- `error` is for bad messages (not JSON, wrong shape, too large). `seq` is included when the message got far enough to have one. The socket stays open.
+- The server only parses the latest message. If newer code arrives while a parse is running, the older result is dropped, so a reply's `seq` can skip numbers but never goes backwards.
+- Connections from an `Origin` not in `CORS_ORIGINS`, or more than `MAX_WS_CONNECTIONS_PER_IP` per IP, are closed with code `1008`.

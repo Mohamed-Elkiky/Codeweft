@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import analyze, health
+from app.api import analyze, health, ws
 from app.config import get_settings
 from codeweft_core import __version__
 
@@ -18,6 +18,7 @@ def create_app() -> FastAPI:
     )
     app.include_router(health.router)
     app.include_router(analyze.router)
+    app.include_router(ws.router)
     return app
 
 
