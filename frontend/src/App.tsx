@@ -3,20 +3,16 @@ import { useEffect, useRef, useState } from "react";
 import { CodeEditor, type EditorInstance } from "./components/Editor/CodeEditor";
 import { GraphView } from "./components/Graph/GraphView";
 import { SplitPane } from "./components/Layout/SplitPane";
-import { analyze, getHealth } from "./lib/api";
+import { getHealth } from "./lib/api";
 import { STARTER_CODE } from "./lib/starterCode";
-import type { Graph } from "./types/graph";
+import { useAnalyzeSocket } from "./lib/useAnalyzeSocket";
 
 type HealthStatus = "checking" | "ok" | "down";
-
-const EMPTY_GRAPH: Graph = { version: "1", nodes: [], edges: [], errors: [] };
 
 export function App() {
   const [code, setCode] = useState(STARTER_CODE);
   const [health, setHealth] = useState<HealthStatus>("checking");
-  const [graph, setGraph] = useState<Graph>(EMPTY_GRAPH);
-  const [analysing, setAnalysing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { graph, status, errors, error } = useAnalyzeSocket(code);
   // Kept for COD-24/25 (line decorations)
   const editorRef = useRef<EditorInstance | null>(null);
 
@@ -30,33 +26,18 @@ export function App() {
     return () => controller.abort();
   }, []);
 
-  async function handleAnalyze() {
-    setAnalysing(true);
-    setError(null);
-    try {
-      setGraph(await analyze(code));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
-    } finally {
-      setAnalysing(false);
-    }
-  }
-
-  const parseError = graph.errors[0];
+  const parseError = errors[0];
   const message =
     error ?? (parseError ? `Syntax error on line ${parseError.line}: ${parseError.message}` : null);
 
   return (
     <div className="app">
       <header className="app__toolbar">
-        <button
-          type="button"
-          className="app__button"
-          onClick={() => void handleAnalyze()}
-          disabled={analysing}
-        >
-          {analysing ? "Analysing..." : "Analyze"}
-        </button>
+        {status !== "open" && (
+          <span className="app__badge" role="status">
+            {status === "connecting" ? "Connecting..." : "Reconnecting..."}
+          </span>
+        )}
         {message && (
           <p className="app__error" role="alert">
             {message}

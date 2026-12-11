@@ -1,7 +1,9 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "./App";
+import { useAnalyzeSocket, type AnalyzeSocketState } from "./lib/useAnalyzeSocket";
+import type { Graph } from "./types/graph";
 
 // Monaco needs a real browser, so swap it for a textarea in tests
 vi.mock("@monaco-editor/react", () => ({
@@ -33,8 +35,10 @@ vi.mock("./components/Graph/GraphView", () => ({
   ),
 }));
 
-const HEALTH = { status: "ok", version: "0.1.0" };
-const GRAPH = {
+// The socket hook has its own tests; here we only check what App does with its result
+vi.mock("./lib/useAnalyzeSocket", () => ({ useAnalyzeSocket: vi.fn() }));
+
+const GRAPH: Graph = {
   version: "1",
   nodes: [
     {
@@ -51,69 +55,62 @@ const GRAPH = {
   errors: [],
 };
 
-function stubFetch(analyzeBody: unknown) {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (url: string) => {
-      const body = String(url).endsWith("/health") ? HEALTH : analyzeBody;
-      return new Response(JSON.stringify(body));
-    }),
-  );
+function mockSocket(state: Partial<AnalyzeSocketState> = {}) {
+  vi.mocked(useAnalyzeSocket).mockReturnValue({
+    graph: GRAPH,
+    status: "open",
+    errors: [],
+    error: null,
+    ...state,
+  });
 }
 
 describe("App", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ status: "ok", version: "0.1.0" }))),
+    );
+  });
+
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
   });
 
-  it("loads the starter code and shows backend health", async () => {
-    stubFetch(GRAPH);
+  it("shows the starter code, the live graph and backend health", async () => {
+    mockSocket();
     render(<App />);
 
     const editor = screen.getByLabelText("Code editor") as HTMLTextAreaElement;
     expect(editor.value).toContain("class Cart");
-    expect(screen.getByLabelText("Graph")).toBeTruthy();
+    expect(vi.mocked(useAnalyzeSocket)).toHaveBeenCalledWith(editor.value);
+    expect(screen.getByText("main.Cart")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Analyze" })).toBeNull();
     expect(await screen.findByText("backend: ok")).toBeTruthy();
   });
 
-  it("shows the graph after clicking Analyze", async () => {
-    stubFetch(GRAPH);
+  it("shows a badge while reconnecting", async () => {
+    mockSocket({ status: "reconnecting" });
     render(<App />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Analyze" }));
-
-    expect(await screen.findByText("main.Cart")).toBeTruthy();
+    
+    expect(screen.getByRole("status").textContent).toBe("Reconnecting...");
+    await screen.findByText("backend: ok");
   });
 
-  it("shows a readable error when the backend is down", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => {
-        throw new TypeError("Failed to fetch");
-      }),
-    );
+  it("shows the first syntax error", async () => {
+    mockSocket({ errors: [{ message: "invalid syntax", line: 3, column: 5 }] });
     render(<App />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Analyze" }));
-
-    expect((await screen.findByRole("alert")).textContent).toContain(
-      "Can't reach the backend",
-    );
+    expect(screen.getByRole("alert").textContent).toBe("Syntax error on line 3: invalid syntax");
+    await screen.findByText("backend: ok");
   });
 
-    it("shows the syntax error when the code doesn't parse", async () => {
-    stubFetch({
-      ...GRAPH,
-      nodes: [],
-      errors: [{ message: "invalid syntax", line: 3, column: 5 }],
-    });
+  it("shows server errors", async () => {
+    mockSocket({ error: "code is 120000 bytes, the limit is 100000" });
     render(<App />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Analyze" }));
-
-    expect((await screen.findByRole("alert")).textContent).toContain(
-      "Syntax error on line 3: invalid syntax",
-    );
+    expect(screen.getByRole("alert").textContent).toContain("the limit is 100000");
+    await screen.findByText("backend: ok");
   });
 });
