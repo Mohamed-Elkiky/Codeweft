@@ -137,25 +137,19 @@ body {
   padding: 6px 12px;
   border-bottom: 1px solid #333;
   background: #181818;
-}
-
-.app__button {
-  padding: 4px 14px;
-  border: 1px solid #4a90e2;
-  border-radius: 4px;
-  background: #4a90e2;
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
-}
-
-.app__button:disabled {
-  opacity: 0.6;
-  cursor: wait;
+  min-height: 32px;
 }
 
 .app__error {
   margin: 0;
   color: #f48771;
   font-size: 13px;
+}
+
+.app__badge {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background:#4a3f1a;
+  color: #f5c542;
+  font-size: 12px;
 }

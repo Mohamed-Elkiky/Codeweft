@@ -45,6 +45,7 @@ export function GraphView({ graph, onNodeClick, highlightedNodeId }: GraphViewPr
         minZoom={0.1}
         fitView
         fitViewOptions={{ padding: 0.2 }}
+        panActivationKeyCode={null}
       >
         <FitViewOnChange nodes={laidOut} />
         <Controls showInteractive={false} />

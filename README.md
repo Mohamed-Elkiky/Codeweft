@@ -55,7 +55,7 @@ npm ci
 npm run dev
 ```
 
-Opens on http://localhost:5173 and talks to the backend at http://localhost:8001 (override with `VITE_API_URL` in `.env`). Start the backend first, or the Analyze button will show "Can't reach the backend".
+Opens on http://localhost:5173 and talks to the backend at http://localhost:8001 (override with `VITE_API_URL` in `.env`). Start the backend first. The graph updates as you type, and shows "Reconnecting…" while the backend is down.
 
 Run the same checks as CI:
 
