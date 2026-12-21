@@ -64,6 +64,10 @@ body {
   height: 100%;
 }
 
+.code-editor__highlight {
+  background: rgba(245, 197, 66, 0.15);
+}
+
 .graph-view {
   height: 100%;
 }

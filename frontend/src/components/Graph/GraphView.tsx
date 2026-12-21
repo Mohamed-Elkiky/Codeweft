@@ -7,7 +7,7 @@ import {
   type XYPosition,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 
 import type { Graph } from "../../types/graph";
 import { diff, needsFullLayout } from "./diff";
@@ -80,6 +80,7 @@ export function GraphView({
 }: GraphViewProps) {
   const [state, setState] = useState(() => fullLayout(graph, 0));
   const [seen, setSeen] = useState(graph);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   // Lay out new graphs during render (React's "previous props" pattern).
   // Graphs with syntax errors are skipped so fixing a typo doesn't re-layout.
@@ -118,7 +119,10 @@ export function GraphView({
   }, [state, highlightedNodeId]);
 
   return (
-    <div className={dimmed ? "graph-view graph-view--dimmed" : "graph-view"}>
+    <div
+      ref={containerRef}
+      className={dimmed ? "graph-view graph-view--dimmed" : "graph-view"}
+    >
       <ReactFlow
         nodes={nodes}
         edges={state.edges}
@@ -133,6 +137,10 @@ export function GraphView({
         panActivationKeyCode={null}
       >
         <FitViewOnChange fitKey={state.fitKey} />
+        <PanToHighlighted
+          nodeId={highlightedNodeId ?? null}
+          containerRef={containerRef}
+        />
         <Panel position="top-right">
           <button
             type="button"
@@ -162,6 +170,54 @@ function FitViewOnChange({ fitKey }: { fitKey: number }) {
     const frame = requestAnimationFrame(() => void fitView({ padding: 0.2 }));
     return () => cancelAnimationFrame(frame);
   }, [fitKey, fitView]);
+
+  return null;
+}
+
+// Bring the highlighted node into view, but only if its centre is off-screen
+function PanToHighlighted({
+  nodeId,
+  containerRef,
+}: {
+  nodeId: string | null;
+  containerRef: RefObject<HTMLDivElement | null>;
+}) {
+  const { flowToScreenPosition, getInternalNode, getZoom, setCenter } =
+    useReactFlow();
+
+  useEffect(() => {
+    if (!nodeId) return;
+    // Wait a frame so a node added in this render is already in React Flow's store
+    const frame = requestAnimationFrame(() => {
+      const node = getInternalNode(nodeId);
+      const view = containerRef.current?.getBoundingClientRect();
+      if (!node || !view) return;
+
+      // Absolute, because a method's own position is relative to its class
+      const { x, y } = node.internals.positionAbsolute;
+      const centre = {
+        x: x + (node.width ?? 0) / 2,
+        y: y + (node.height ?? 0) / 2,
+      };
+      const onScreen = flowToScreenPosition(centre);
+      const isVisible =
+        onScreen.x >= view.left &&
+        onScreen.x <= view.right &&
+        onScreen.y >= view.top &&
+        onScreen.y <= view.bottom;
+
+      if (!isVisible)
+        void setCenter(centre.x, centre.y, { zoom: getZoom(), duration: 200 });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [
+    nodeId,
+    containerRef,
+    flowToScreenPosition,
+    getInternalNode,
+    getZoom,
+    setCenter,
+  ]);
 
   return null;
 }
