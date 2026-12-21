@@ -1,4 +1,4 @@
-"""COD-26: one fixture per edge case in tests/fixtures/edges_cases/"""
+"""COD-26: one fixture per edge case in tests/fixtures/edge_cases/"""
 
 import json
 from pathlib import Path
@@ -137,6 +137,12 @@ def test_class_inside_function() -> None:
         "main.build->main.build.<locals>.Local:call",
         "main.build.<locals>.Local.run->main.build.<locals>.helper:call",
     }
+
+
+def test_deeply_nested_function_body_does_not_raise() -> None:
+    graph = parse("def f():\n    return " + "+".join(["1"] * 1000) + "\n")
+    assert graph.nodes == []
+    assert graph.errors[0].message == "code is too deeply nested to parse"
 
 
 @pytest.mark.parametrize("path", sorted(EDGE_CASES.glob("*.py")), ids=lambda p: p.stem)

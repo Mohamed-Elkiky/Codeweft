@@ -26,16 +26,16 @@ def parse(code: str, filename: str = "main.py") -> Graph:
 
 
 def parse_with_scopes(code: str, filename: str = "main.py") -> ParseResult:
+    collector = _NodeCollector(filename)
     try:
         tree = ast.parse(code, filename=filename)
+        collector.collect(tree, code)
     except SyntaxError as exc:
         return ParseResult(graph=Graph(errors=[_syntax_error(exc)]))
     except (MemoryError, RecursionError):
         error = GraphError(message="code is too deeply nested to parse", line=1, column=1)
         return ParseResult(graph=Graph(errors=[error]))
 
-    collector = _NodeCollector(filename)
-    collector.collect(tree, code)
     call_edges = find_call_edges(collector.nodes, collector.scope_ids)
     graph = Graph(
         nodes=list(collector.nodes.values()),
