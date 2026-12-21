@@ -11,9 +11,10 @@ const MAX_BACKOFF_MS = 10_000;
 export type SocketStatus = "connecting" | "open" | "reconnecting";
 
 export interface AnalyzeSocketState {
+  // Latest graph that parsed; kept while the code has syntax errors
   graph: Graph;
   status: SocketStatus;
-  // Parse errors from the latest graph (syntax errors)
+  // Syntax errors from the latest reply (empty when the code parses)
   errors: GraphError[];
   // Server-side problem with our message (e.g. code too large)
   error: string | null;
@@ -37,6 +38,7 @@ const EMPTY_GRAPH: Graph = { version: "1", nodes: [], edges: [], errors: [] };
 // Live analysis over the /ws/analyze WebSocket (protocol in docs/schemas.md)
 export function useAnalyzeSocket(code: string): AnalyzeSocketState {
   const [graph, setGraph] = useState<Graph>(EMPTY_GRAPH);
+  const  [errors, setErrors] = useState<GraphError[]>([]);
   const [status, setStatus] = useState<SocketStatus>("connecting");
   const [error, setError] = useState<string | null>(null);
   const connRef = useRef<Connection>({
@@ -72,7 +74,9 @@ export function useAnalyzeSocket(code: string): AnalyzeSocketState {
           conn.latestReceived = reply.seq;
         }
         if (reply.type === "graph") {
-          setGraph(reply.graph);
+          setErrors(reply.graph.errors);
+          // Keep the last good graph while the code is broken
+          if (reply.graph.errors.length === 0) setGraph(reply.graph);
           setError(null);
         } else {
           setError(reply.message);
@@ -112,7 +116,7 @@ export function useAnalyzeSocket(code: string): AnalyzeSocketState {
     return () => clearTimeout(timer);
   }, [code]);
 
-  return { graph, status, errors: graph.errors, error };
+  return { graph, status, errors, error };
 }
 
 function sendCode(conn: Connection, socket: WebSocket) {

@@ -68,6 +68,14 @@ body {
   height: 100%;
 }
 
+.graph-view .react-flow__viewport {
+  transition: opacity 0.2s;
+}
+
+.graph-view--dimmed .react-flow__viewport {
+  opacity: 0.4;
+}
+
 .cw-node {
   display: flex;
   align-items: center;

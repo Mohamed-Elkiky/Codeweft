@@ -12,12 +12,13 @@ export interface GraphViewProps {
   graph: Graph;
   onNodeClick?: (nodeId: string) => void;
   highlightedNodeId?: string | null;
+  dimmed?: boolean;
 }
 
 // Outside the component so React Flow doesn't see new node types every render
 const nodeTypes = { function: FunctionNode, class: ClassNode };
 
-export function GraphView({ graph, onNodeClick, highlightedNodeId }: GraphViewProps) {
+export function GraphView({ graph, onNodeClick, highlightedNodeId, dimmed = false }: GraphViewProps) {
   // Layout only re-runs when the graph changes, not when the highlight changes
   const { nodes: laidOut, edges } = useMemo(() => {
     const flow = toFlow(graph);
@@ -33,7 +34,7 @@ export function GraphView({ graph, onNodeClick, highlightedNodeId }: GraphViewPr
   );
 
   return (
-    <div className="graph-view">
+    <div className={dimmed ? "graph-view graph-view--dimmed" : "graph-view"}>
       <ReactFlow
         nodes={nodes}
         edges={edges}
