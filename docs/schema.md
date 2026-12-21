@@ -30,6 +30,10 @@ JSON Schema: [`schema/graph.schema.json`](schema/graph.schema.json)
 
 `meta.def_line` = line of the `def`/`class` keyword (classes, functions, methods).
 
+`meta.decorators` = decorator names without arguments, e.g. `["staticmethod"]`, `["app.get"]`. Only present when the node has decorators.
+
+`meta.imports` (module node only) = every `import` in the file, as `{module, name, alias, line}`. `import numpy as np` -> `{"module": "numpy", "name": null, "alias": "np"}`; `from os.path import join` -> `{"module": "os.path", "name": "join", "alias": null}`. Relative imports keep their dots (`"..pkg"`). Only present when the file has imports.
+
 ## Edge
 
 | Field    | Type   | Required | Notes                          |
