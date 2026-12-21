@@ -47,7 +47,7 @@ A second pass walks every function and method body for calls and adds `call` edg
 
 ## Behaviour
 
-- **Syntax errors:** returns a graph with no nodes or edges and one entry in `errors` (`message`, `line`, `column`, plus `end_line` / `end_column` when Python provides them). Never raises.
+- **Syntax errors:** returns a graph with no nodes or edges and one entry in `errors` (`message`, `line`, `column`, plus `end_line` / `end_column` when Python provides them). Never raises. `message` is Python's own wording without the file or line, and a trailing "(detected at line N)" is dropped when N is the error's own line. Python stops at the first error, so there's only ever one.
 - **Code too deeply nested to parse:** same shape, with the message "code is too deeply nested to parse".
 - **Redefined names:** the later definition wins, and the earlier node and its children are dropped (schema id rule 5).
 - **Definitions inside `if` / `try` blocks** at module or class level are found.
