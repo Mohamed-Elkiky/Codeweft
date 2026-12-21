@@ -1,6 +1,7 @@
 """Turn Python source code into graph nodes (COD-16)"""
 
 import ast
+import re
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -49,12 +50,25 @@ def _syntax_error(exc: SyntaxError) -> GraphError:
     end_line = exc.end_lineno if exc.end_lineno and exc.end_lineno >= line else None
     end_column = exc.end_offset if end_line and exc.end_offset and exc.end_offset >= 1 else None
     return GraphError(
-        message=exc.msg or "invalid syntax",
+        message=_clean_message(exc.msg, line),
         line=line,
         column=column,
         end_line=end_line,
         end_column=end_column,
     )
+
+
+# "unterminated string literal (detected at line 3)": drop the suffix when it's the error's own line
+_DETECTED_AT = re.compile(r" \(detected at line (\d+)\)$")
+
+
+def _clean_message(msg: str | None, line: int) -> str:
+    """Python's message without the noise, e.g. no "(detected at line N)" repeating the line"""
+    message = (msg or "invalid syntax").strip()
+    match = _DETECTED_AT.search(message)
+    if match and int(match.group(1)) == line:
+        message = message[: match.start()]
+    return message or "invalid syntax"
 
 
 def normalise_path(filename: str) -> str:
