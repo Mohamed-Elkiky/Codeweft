@@ -35,7 +35,10 @@ def find_call_edges(nodes: dict[str, Node], scope_ids: dict[ast.AST, str]) -> li
 
 
 def _calls_in(func: FuncNode) -> Iterator[ast.Call]:
-    """Every call in the function body, in source order, skipping nested defs (COD-26)"""
+    """Every call in the function body, in source order.
+
+    Nested defs are skipped: they're nodes of their own and their calls are counted there.
+    Calls inside a lambda count for the enclosing function (lambdas aren't nodes)."""
     stack: list[ast.AST] = list(reversed(func.body))
     while stack:
         node = stack.pop()

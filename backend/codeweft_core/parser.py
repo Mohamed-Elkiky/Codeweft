@@ -1,4 +1,4 @@
-"""Turn Python source code into graph nodes (COD-16)"""
+"""Turn Python source code into graph nodes (COD-16, edge cases in COD-26)"""
 
 import ast
 import re
@@ -92,6 +92,7 @@ class _NodeCollector(ast.NodeVisitor):
         self.edges: dict[str, Edge] = {}
         self.scope_ids: dict[ast.AST, str] = {}
         self._stack: list[Node] = []
+        self._imports: list[dict[str, Any]] = []
 
     def collect(self, tree: ast.Module, code: str) -> None:
         module_id = module_id_for(self.filename)
@@ -109,6 +110,21 @@ class _NodeCollector(ast.NodeVisitor):
         self._stack.append(module)
         self.generic_visit(tree)
         self._stack.pop()
+        if self._imports:
+            module.meta["imports"] = self._imports
+
+    def visit_Import(self, node: ast.Import) -> None:
+        for alias in node.names:
+            self._record_import(alias.name, None, alias.asname, node.lineno)
+
+    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
+        # Relative imports keep their dots: `from ..pkg import x` -> module "..pkg"
+        module = "." * node.level + (node.module or "")
+        for alias in node.names:
+            self._record_import(module, alias.name, alias.asname, node.lineno)
+
+    def _record_import(self, module: str, name: str | None, alias: str | None, line: int) -> None:
+        self._imports.append({"module": module, "name": name, "alias": alias, "line": line})
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
         class_node = self._add(node, "class", meta={})
@@ -126,15 +142,25 @@ class _NodeCollector(ast.NodeVisitor):
         self, node: ast.FunctionDef | ast.AsyncFunctionDef, *, is_async: bool
     ) -> None:
         kind: NodeKind = "method" if self._stack[-1].type == "class" else "function"
-        self._add(node, kind, meta={"is_async": is_async})
-        # Don't descend into function bodies: nested functions are COD-26
+        function_node = self._add(node, kind, meta={"is_async": is_async})
+        # Descend so nested functions and classes become nodes too
+        self._stack.append(function_node)
+        self.generic_visit(node)
+        self._stack.pop()
 
     def _add(self, node: DefNode, kind: NodeKind, meta: dict[str, Any]) -> Node:
         parent = self._stack[-1]
-        node_id = f"{parent.id}.{node.name}"
+        # Matches __qualname__: things defined inside a function get `<locals>`
+        if parent.type in ("function", "method"):
+            node_id = f"{parent.id}.<locals>.{node.name}"
+        else:
+            node_id = f"{parent.id}.{node.name}"
         self._remove(node_id)  # docs/schema.md id rule 5: Later definition wins
 
         line_start = min([d.lineno for d in node.decorator_list] + [node.lineno])
+        decorators = [_decorator_name(d) for d in node.decorator_list]
+        if decorators:
+            meta = {**meta, "decorators": decorators}
         graph_node = Node(
             id=node_id,
             type=kind,
@@ -163,3 +189,10 @@ class _NodeCollector(ast.NodeVisitor):
             k: e for k, e in self.edges.items() if e.source not in doomed and e.target not in doomed
         }
         self.scope_ids = {k: v for k, v in self.scope_ids.items() if v not in doomed}
+
+
+def _decorator_name(expr: ast.expr) -> str:
+    """`@staticmethod` -> "staticmethod", `@app.get("/")` -> "app.get" (arguments dropped)"""
+    if isinstance(expr, ast.Call):
+        expr = expr.func
+    return ast.unparse(expr)
