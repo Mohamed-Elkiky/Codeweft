@@ -174,4 +174,20 @@ describe("useAnalyzeSocket", () => {
     act(() => vi.advanceTimersByTime(20_000));
     expect(MockSocket.instances).toHaveLength(1);
   });
+
+  it("keeps the last good graph while the code has syntax errors", () => {
+    const { result } = renderHook(() => useAnalyzeSocket("a()"));
+    act(() => latest().open());
+    act(() => latest().reply({ type: "graph", seq: 1, graph: graphWith("main.good") }));
+
+    const syntaxError = { message: "invalid syntax", line: 1, column: 1 };
+    const broken = { version: "1", nodes: [], edges: [], errors: [syntaxError] };
+    act(() => latest().reply({ type: "graph", seq: 2, graph: broken }));
+    expect(result.current.graph.nodes[0].id).toBe("main.good");
+    expect(result.current.errors).toEqual([syntaxError]);
+
+    act(() => latest().reply({ type: "graph", seq: 3, graph: graphWith("main.fixed") }));
+    expect(result.current.graph.nodes[0].id).toBe("main.fixed");
+    expect(result.current.errors).toEqual([]);
+  });
 });

@@ -50,12 +50,13 @@ export function App() {
             <CodeEditor
               value={code}
               onChange={setCode}
+              errors={errors}
               onMount={(editor) => {
                 editorRef.current = editor;
               }}
             />
           }
-          right={<GraphView graph={graph} />}
+          right={<GraphView graph={graph} dimmed={errors.length > 0} />}
         />
       </main>
       <footer className="app__footer">{`backend: ${health}`}</footer>

@@ -26,8 +26,8 @@ vi.mock("@monaco-editor/react", () => ({
 
 // React Flow needs a real browser; toFlow/layout have their own tests
 vi.mock("./components/Graph/GraphView", () => ({
-  GraphView: ({ graph }: { graph: { nodes: { id: string }[] } }) => (
-    <ul aria-label="Graph">
+  GraphView: ({ graph, dimmed }: { graph: { nodes: { id: string }[] }; dimmed?: boolean }) => (
+    <ul aria-label="Graph" data-dimmed={dimmed ? "true" : "false"}>
       {graph.nodes.map((node) => (
         <li key={node.id}>{node.id}</li>
       ))}
@@ -103,6 +103,8 @@ describe("App", () => {
     render(<App />);
 
     expect(screen.getByRole("alert").textContent).toBe("Syntax error on line 3: invalid syntax");
+    expect(screen.getByText("main.Cart")).toBeTruthy(); // last good graph stays
+    expect(screen.getByLabelText("Graph").getAttribute("data-dimmed")).toBe("true");
     await screen.findByText("backend: ok");
   });
 

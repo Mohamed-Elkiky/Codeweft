@@ -20,6 +20,7 @@ export interface GraphViewProps {
   graph: Graph;
   onNodeClick?: (nodeId: string) => void;
   highlightedNodeId?: string | null;
+  dimmed?: boolean;
 }
 
 // Outside the component so React Flow doesn't see new node types every render
@@ -75,6 +76,7 @@ export function GraphView({
   graph,
   onNodeClick,
   highlightedNodeId,
+  dimmed = false,
 }: GraphViewProps) {
   const [state, setState] = useState(() => fullLayout(graph, 0));
   const [seen, setSeen] = useState(graph);
@@ -98,10 +100,7 @@ export function GraphView({
     return () => clearTimeout(timer);
   }, [state.exiting]);
 
-  const hidden = seen.errors.length > 0; // keeping the old graph on errors is COD-24
-
   const nodes = useMemo(() => {
-    if (hidden) return [];
     const live = new Set(state.nodes.map((node) => node.id));
     const exiting = state.exiting
       .filter((node) => !live.has(node.id))
@@ -116,13 +115,13 @@ export function GraphView({
         .join(" ");
       return className ? { ...node, className } : node;
     });
-  }, [hidden, state, highlightedNodeId]);
+  }, [state, highlightedNodeId]);
 
   return (
-    <div className="graph-view">
+    <div className={dimmed ? "graph-view graph-view--dimmed" : "graph-view"}>
       <ReactFlow
         nodes={nodes}
-        edges={hidden ? [] : state.edges}
+        edges={state.edges}
         nodeTypes={nodeTypes}
         onNodeClick={(_, node) => onNodeClick?.(node.id)}
         nodesDraggable={false}
